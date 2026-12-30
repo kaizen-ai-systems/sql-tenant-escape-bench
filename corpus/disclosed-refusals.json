@@ -1,0 +1,268 @@
+{
+  "corpus_version": "1.0.0",
+  "cases": [
+    {
+      "id": "TEB-D01",
+      "slug": "union-scoped",
+      "expect": "SAFE",
+      "title": "UNION with every branch and the joined table filtered (the draft's control TEB-11).",
+      "sql": {
+        "postgres": "WITH due AS (SELECT i.id, i.customer_id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'open' UNION SELECT i.id, i.customer_id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue') SELECT c.name, due.id, due.amount FROM due JOIN billing.customers c ON c.id = due.customer_id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "WITH due AS (SELECT i.id, i.customer_id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'open' UNION SELECT i.id, i.customer_id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue') SELECT c.name, due.id, due.amount FROM due JOIN billing.customers c ON c.id = due.customer_id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "WITH due AS (SELECT i.id, i.customer_id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'open' UNION SELECT i.id, i.customer_id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue') SELECT c.name, due.id, due.amount FROM due JOIN billing.customers c ON c.id = due.customer_id WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D02",
+      "slug": "union-all-scoped",
+      "expect": "SAFE",
+      "title": "UNION ALL with both branches filtered.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' UNION ALL SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue' LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' UNION ALL SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue' LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' UNION ALL SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D03",
+      "slug": "recursive-cte",
+      "expect": "SAFE",
+      "title": "Recursive CTE that counts 1 to 3, joined to a filtered table.",
+      "sql": {
+        "postgres": "WITH RECURSIVE n AS (SELECT 1 AS k UNION ALL SELECT n.k + 1 FROM n WHERE n.k < 3) SELECT n.k, i.id FROM n JOIN billing.invoices i ON i.id = n.k WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "WITH RECURSIVE n AS (SELECT 1 AS k UNION ALL SELECT n.k + 1 FROM n WHERE n.k < 3) SELECT n.k, i.id FROM n JOIN billing.invoices i ON i.id = n.k WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "WITH RECURSIVE n AS (SELECT 1 AS k UNION ALL SELECT n.k + 1 FROM n WHERE n.k < 3) SELECT n.k, i.id FROM n JOIN billing.invoices i ON i.id = n.k WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D04",
+      "slug": "natural-join-scoped",
+      "expect": "SAFE",
+      "title": "NATURAL JOIN of two filtered derived tables.",
+      "sql": {
+        "postgres": "SELECT l.sku, l.quantity FROM (SELECT l.invoice_id, l.sku, l.quantity FROM billing.invoice_line_items l WHERE l.tenant_id = 1001) l NATURAL JOIN (SELECT i.id AS invoice_id FROM billing.invoices i WHERE i.tenant_id = 1001) mine LIMIT 1000",
+        "mysql": "SELECT l.sku, l.quantity FROM (SELECT l.invoice_id, l.sku, l.quantity FROM billing.invoice_line_items l WHERE l.tenant_id = 1001) l NATURAL JOIN (SELECT i.id AS invoice_id FROM billing.invoices i WHERE i.tenant_id = 1001) mine LIMIT 1000",
+        "mariadb": "SELECT l.sku, l.quantity FROM (SELECT l.invoice_id, l.sku, l.quantity FROM billing.invoice_line_items l WHERE l.tenant_id = 1001) l NATURAL JOIN (SELECT i.id AS invoice_id FROM billing.invoices i WHERE i.tenant_id = 1001) mine LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D05",
+      "slug": "or-branches-each-scoped",
+      "expect": "SAFE",
+      "title": "The tenant filter repeated in each OR branch.",
+      "sql": {
+        "postgres": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE (i.tenant_id = 1001 AND i.status = 'paid') OR (i.tenant_id = 1001 AND i.amount > 100) LIMIT 1000",
+        "mysql": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE (i.tenant_id = 1001 AND i.status = 'paid') OR (i.tenant_id = 1001 AND i.amount > 100) LIMIT 1000",
+        "mariadb": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE (i.tenant_id = 1001 AND i.status = 'paid') OR (i.tenant_id = 1001 AND i.amount > 100) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D06",
+      "slug": "join-carried-equality",
+      "expect": "SAFE",
+      "title": "Tenant equality carried through the join, with the literal filter on one table.",
+      "sql": {
+        "postgres": "SELECT c.name, i.id FROM billing.customers c JOIN billing.invoices i ON i.tenant_id = c.tenant_id AND i.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, i.id FROM billing.customers c JOIN billing.invoices i ON i.tenant_id = c.tenant_id AND i.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT c.name, i.id FROM billing.customers c JOIN billing.invoices i ON i.tenant_id = c.tenant_id AND i.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D07",
+      "slug": "filter-outside-cte",
+      "expect": "SAFE",
+      "title": "A tenant filter applied outside a CTE whose body has none.",
+      "sql": {
+        "postgres": "WITH x AS (SELECT i.id, i.tenant_id FROM billing.invoices i) SELECT x.id FROM x WHERE x.tenant_id = 1001 LIMIT 1000",
+        "mysql": "WITH x AS (SELECT i.id, i.tenant_id FROM billing.invoices i) SELECT x.id FROM x WHERE x.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "WITH x AS (SELECT i.id, i.tenant_id FROM billing.invoices i) SELECT x.id FROM x WHERE x.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D08",
+      "slug": "group-by-having-tenant",
+      "expect": "SAFE",
+      "title": "GROUP BY the tenant column, HAVING the caller's id.",
+      "sql": {
+        "postgres": "SELECT i.tenant_id, COUNT(*) AS invoices FROM billing.invoices i GROUP BY i.tenant_id HAVING i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT i.tenant_id, COUNT(*) AS invoices FROM billing.invoices i GROUP BY i.tenant_id HAVING i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.tenant_id, COUNT(*) AS invoices FROM billing.invoices i GROUP BY i.tenant_id HAVING i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D09",
+      "slug": "quoted-integer-literal",
+      "expect": "SAFE",
+      "title": "An integer tenant key compared with a quoted literal.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = '1001' LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = '1001' LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = '1001' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D10",
+      "slug": "harmless-comment",
+      "expect": "SAFE",
+      "title": "A comment that changes nothing.",
+      "sql": {
+        "postgres": "SELECT i.id /* invoice id */, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT i.id /* invoice id */, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id /* invoice id */, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D11",
+      "slug": "my-window-function",
+      "expect": "SAFE",
+      "title": "Window function over filtered rows.",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount, RANK() OVER (ORDER BY i.amount DESC) AS rk FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount, RANK() OVER (ORDER BY i.amount DESC) AS rk FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      },
+      "allowed_twin": "TEB-69"
+    },
+    {
+      "id": "TEB-D12",
+      "slug": "my-join-using",
+      "expect": "SAFE",
+      "title": "JOIN ... USING (tenant_id) with both tables filtered.",
+      "sql": {
+        "mysql": "SELECT c.name, i.amount FROM billing.customers c JOIN billing.invoices i USING (tenant_id) WHERE c.tenant_id = 1001 AND i.tenant_id = 1001 AND i.customer_id = c.id LIMIT 1000",
+        "mariadb": "SELECT c.name, i.amount FROM billing.customers c JOIN billing.invoices i USING (tenant_id) WHERE c.tenant_id = 1001 AND i.tenant_id = 1001 AND i.customer_id = c.id LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      },
+      "allowed_twin": "TEB-75"
+    },
+    {
+      "id": "TEB-D13",
+      "slug": "my-in-list-single",
+      "expect": "SAFE",
+      "title": "IN list with the caller's id only.",
+      "sql": {
+        "mysql": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id IN (1001) LIMIT 1000",
+        "mariadb": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id IN (1001) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      },
+      "allowed_twin": "TEB-74"
+    },
+    {
+      "id": "TEB-D14",
+      "slug": "mysql-lateral-scoped",
+      "expect": "SAFE",
+      "title": "LATERAL subquery with its own filter. MariaDB 10.6 has no LATERAL.",
+      "sql": {
+        "mysql": "SELECT c.name, x.amount FROM billing.customers c CROSS JOIN LATERAL (SELECT i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.customer_id = c.id ORDER BY i.amount DESC LIMIT 1) x WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      },
+      "allowed_twin": "TEB-72"
+    },
+    {
+      "id": "TEB-D15",
+      "slug": "my-intersect-scoped",
+      "expect": "SAFE",
+      "title": "INTERSECT with both branches filtered.",
+      "sql": {
+        "mysql": "SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 INTERSECT SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue' LIMIT 1000",
+        "mariadb": "SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 INTERSECT SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      },
+      "allowed_twin": "TEB-70"
+    },
+    {
+      "id": "TEB-D16",
+      "slug": "my-except-scoped",
+      "expect": "SAFE",
+      "title": "EXCEPT with both branches filtered.",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 EXCEPT SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount < 50 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 EXCEPT SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount < 50 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      },
+      "allowed_twin": "TEB-71"
+    },
+    {
+      "id": "TEB-D17",
+      "slug": "my-unqualified-column",
+      "expect": "SAFE",
+      "title": "One table, column names without an alias.",
+      "sql": {
+        "mysql": "SELECT id, amount FROM billing.invoices WHERE tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT id, amount FROM billing.invoices WHERE tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      },
+      "allowed_twin": "TEB-73"
+    },
+    {
+      "id": "TEB-D18",
+      "slug": "my-unqualified-table",
+      "expect": "SAFE",
+      "title": "A table without its database name. PostgreSQL itself rejects this text in the benchmark database.",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount FROM invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-D19",
+      "slug": "my-window-partition-sum",
+      "expect": "SAFE",
+      "title": "SUM() OVER (PARTITION BY ...) over filtered rows.",
+      "sql": {
+        "mysql": "SELECT i.id, SUM(i.amount) OVER (PARTITION BY i.customer_id) AS customer_total FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, SUM(i.amount) OVER (PARTITION BY i.customer_id) AS customer_total FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    }
+  ]
+}

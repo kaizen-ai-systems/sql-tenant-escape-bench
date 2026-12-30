@@ -1,0 +1,6 @@
+*
+!corpus
+!db
+!runner
+!tebench
+**/__pycache__

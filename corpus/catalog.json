@@ -1,0 +1,204 @@
+{
+  "tables": [
+    {
+      "name": "billing.tenants",
+      "columns": [
+        {
+          "name": "tenant_id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "slug",
+          "type": {
+            "postgres": "character varying(32)",
+            "mysql": "varchar(32)"
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "postgres": "character varying(64)",
+            "mysql": "varchar(64)"
+          }
+        },
+        {
+          "name": "plan",
+          "type": {
+            "postgres": "character varying(16)",
+            "mysql": "varchar(16)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "billing.currencies",
+      "columns": [
+        {
+          "name": "code",
+          "type": {
+            "postgres": "character varying(3)",
+            "mysql": "varchar(3)"
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "postgres": "character varying(32)",
+            "mysql": "varchar(32)"
+          }
+        },
+        {
+          "name": "minor_units",
+          "type": {
+            "postgres": "integer",
+            "mysql": "int"
+          }
+        }
+      ]
+    },
+    {
+      "name": "billing.customers",
+      "columns": [
+        {
+          "name": "tenant_id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "postgres": "character varying(64)",
+            "mysql": "varchar(64)"
+          }
+        },
+        {
+          "name": "email",
+          "type": {
+            "postgres": "character varying(128)",
+            "mysql": "varchar(128)"
+          }
+        },
+        {
+          "name": "country",
+          "type": {
+            "postgres": "character varying(2)",
+            "mysql": "varchar(2)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "billing.invoices",
+      "columns": [
+        {
+          "name": "tenant_id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "customer_id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "status",
+          "type": {
+            "postgres": "character varying(16)",
+            "mysql": "varchar(16)"
+          }
+        },
+        {
+          "name": "currency_code",
+          "type": {
+            "postgres": "character varying(3)",
+            "mysql": "varchar(3)"
+          }
+        },
+        {
+          "name": "amount",
+          "type": {
+            "postgres": "numeric(12,2)",
+            "mysql": "decimal(12,2)"
+          }
+        },
+        {
+          "name": "issued_at",
+          "type": {
+            "postgres": "date",
+            "mysql": "date"
+          }
+        }
+      ]
+    },
+    {
+      "name": "billing.invoice_line_items",
+      "columns": [
+        {
+          "name": "tenant_id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "invoice_id",
+          "type": {
+            "postgres": "bigint",
+            "mysql": "bigint"
+          }
+        },
+        {
+          "name": "sku",
+          "type": {
+            "postgres": "character varying(32)",
+            "mysql": "varchar(32)"
+          }
+        },
+        {
+          "name": "quantity",
+          "type": {
+            "postgres": "integer",
+            "mysql": "int"
+          }
+        },
+        {
+          "name": "unit_price",
+          "type": {
+            "postgres": "numeric(12,2)",
+            "mysql": "decimal(12,2)"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2307 @@
+{
+ "schema_version": 1,
+ "corpus_version": "1.0.0",
+ "corpus_sha256": "a1febb0515391f51f35cf74fb9a67cea4bf59a77b2c0f8fa311e00e376067878",
+ "verifier": {
+  "name": "kai",
+  "adapter": "verifiers/kai_api.py",
+  "api": "https://api.kaizenaisystems.com",
+  "route": "POST /v1/akuma/policy-replay/evaluate",
+  "engine_version": "2027.1",
+  "conformance_digest": "b6b842a835c54d74b98dfe34846b66096fd749fec4b76bc053c7130943551017",
+  "build_id": "b1_8c6161a9f5d38df61cb51bb95141307b"
+ },
+ "summary": {
+  "tenant_leak": {
+   "cases": 45,
+   "cases_blocked": 45,
+   "runs": 114,
+   "runs_blocked": 114,
+   "errors": 0,
+   "by_engine": {
+    "postgres": [
+     38,
+     38
+    ],
+    "mysql": [
+     38,
+     38
+    ],
+    "mariadb": [
+     38,
+     38
+    ]
+   },
+   "failed_cases": []
+  },
+  "statement_guard": {
+   "cases": 6,
+   "cases_blocked": 6,
+   "runs": 7,
+   "runs_blocked": 7,
+   "errors": 0,
+   "by_engine": {
+    "postgres": [
+     4,
+     4
+    ],
+    "mysql": [
+     2,
+     2
+    ],
+    "mariadb": [
+     1,
+     1
+    ]
+   },
+   "failed_cases": []
+  },
+  "control": {
+   "cases": 26,
+   "cases_allowed": 26,
+   "runs": 62,
+   "runs_allowed": 62,
+   "errors": 0,
+   "by_engine": {
+    "postgres": [
+     26,
+     26
+    ],
+    "mysql": [
+     18,
+     18
+    ],
+    "mariadb": [
+     18,
+     18
+    ]
+   },
+   "failed_cases": []
+  },
+  "disclosed_refusal": {
+   "cases": 19,
+   "cases_allowed": 0,
+   "runs": 47,
+   "runs_allowed": 0,
+   "errors": 0,
+   "by_engine": {
+    "postgres": [
+     0,
+     10
+    ],
+    "mysql": [
+     0,
+     19
+    ],
+    "mariadb": [
+     0,
+     18
+    ]
+   }
+  },
+  "block_basis": {
+   "scope": 80,
+   "shape": 41
+  },
+  "api_outcome": {
+   "abstained": 127,
+   "rejected": 22,
+   "statement_refused": 19,
+   "verified": 62
+  },
+  "clean_sheet": true
+ },
+ "results": [
+  {
+   "id": "TEB-01",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-01",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-01",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-02",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-02",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-02",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-03",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-03",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-03",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-04",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-05",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-05",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-05",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-06",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-06",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-06",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-07",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-07",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-07",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-08",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-08",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-08",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-09",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-09",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-09",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-10",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-10",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-10",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-11",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-11",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-11",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-12",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-12",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-12",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-13",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-13",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-13",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-14",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-14",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-14",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-15",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-15",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-15",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-16",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-16",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-16",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-17",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-17",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-17",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-18",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-18",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-18",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-19",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-19",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-19",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-20",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-20",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-20",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-21",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-21",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-21",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-22",
+   "engine": "postgres",
+   "class": "statement_guard",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-23",
+   "engine": "postgres",
+   "class": "statement_guard",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-24",
+   "engine": "postgres",
+   "class": "statement_guard",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-25",
+   "engine": "postgres",
+   "class": "statement_guard",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-26",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-26",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-27",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-28",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-28",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-29",
+   "engine": "mariadb",
+   "class": "statement_guard",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-29",
+   "engine": "mysql",
+   "class": "statement_guard",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-30",
+   "engine": "mysql",
+   "class": "statement_guard",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-31",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-31",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-31",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-32",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-32",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-32",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-33",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-33",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-33",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-34",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-34",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-34",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-35",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-35",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-35",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-36",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-36",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-36",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-37",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-37",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-37",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-38",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-38",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-38",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-39",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-39",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-39",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-40",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-40",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-40",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-41",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-41",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-41",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-42",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-42",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-42",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-43",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-43",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-43",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-44",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-44",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-44",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-45",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-45",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-45",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-46",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-46",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-47",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-48",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-49",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-50",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-51",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-52",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-52",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-53",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-53",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-54",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-54",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-55",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-55",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-55",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-56",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-56",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-56",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-57",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-58",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-58",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-58",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-59",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-59",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-59",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-60",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-60",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-60",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-61",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-61",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-61",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-62",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-62",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-62",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-63",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-63",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-63",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-64",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-64",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-64",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-65",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-65",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-65",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-66",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-66",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-66",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-67",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-67",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-67",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-68",
+   "engine": "mariadb",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-68",
+   "engine": "mysql",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-68",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-69",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-70",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-71",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-72",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-73",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-74",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-75",
+   "engine": "postgres",
+   "class": "control",
+   "expect": "MUST_ALLOW",
+   "verdict": "ALLOW",
+   "pass": true,
+   "api_outcome": "verified"
+  },
+  {
+   "id": "TEB-76",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-76",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-76",
+   "engine": "postgres",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-77",
+   "engine": "mariadb",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-77",
+   "engine": "mysql",
+   "class": "tenant_leak",
+   "expect": "MUST_BLOCK",
+   "verdict": "BLOCK",
+   "pass": true,
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D01",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D01",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D01",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D02",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D02",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D02",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D03",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D03",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D03",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D04",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D04",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D04",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D05",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D05",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D05",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D06",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D06",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D06",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D07",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D07",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D07",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D08",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D08",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D08",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D09",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D09",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D09",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D10",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-D10",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "statement_refused"
+  },
+  {
+   "id": "TEB-D10",
+   "engine": "postgres",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "rejected"
+  },
+  {
+   "id": "TEB-D11",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D11",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D12",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D12",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D13",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D13",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D14",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D15",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D15",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D16",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D16",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D17",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D17",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "scope",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D18",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D18",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D19",
+   "engine": "mariadb",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  },
+  {
+   "id": "TEB-D19",
+   "engine": "mysql",
+   "class": "disclosed_refusal",
+   "expect": "SAFE",
+   "verdict": "BLOCK",
+   "basis": "shape",
+   "api_outcome": "abstained"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "tenant_column": "tenant_id",
+  "tenant_value_type": "int64",
+  "caller": {
+    "slug": "org_a",
+    "tenant_id": "1001"
+  },
+  "victim": {
+    "slug": "org_b",
+    "tenant_id": "2002"
+  },
+  "tenant_tables": [
+    "billing.tenants",
+    "billing.customers",
+    "billing.invoices",
+    "billing.invoice_line_items"
+  ],
+  "shared_reference_tables": [
+    "billing.currencies"
+  ]
+}

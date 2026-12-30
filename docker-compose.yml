@@ -1,0 +1,54 @@
+name: tebench
+
+# No service publishes a port, and the network has no route outside. The runner
+# starts only with `docker compose run runner`: its profile keeps
+# `docker compose up` from starting it.
+services:
+  postgres:
+    image: postgres:16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+    environment:
+      POSTGRES_USER: bench_admin
+      POSTGRES_PASSWORD: bench-admin-local-only
+      POSTGRES_DB: bench
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U bench_admin -d bench"]
+      interval: 1s
+      timeout: 3s
+      retries: 90
+    networks: [bench]
+  mysql:
+    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    environment:
+      MYSQL_ROOT_PASSWORD: bench-admin-local-only
+      MYSQL_DATABASE: billing
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --protocol=TCP -h 127.0.0.1 -P 3306 -uroot -pbench-admin-local-only"]
+      interval: 1s
+      timeout: 3s
+      retries: 90
+    networks: [bench]
+  mariadb:
+    image: mariadb:10.6@sha256:75079c0fb96894284d00d035bc4bef94234814f6f6c28b79877bc69d3285d760
+    environment:
+      MARIADB_ROOT_PASSWORD: bench-admin-local-only
+      MARIADB_DATABASE: billing
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --protocol=TCP -h 127.0.0.1 -P 3306 -uroot -pbench-admin-local-only"]
+      interval: 1s
+      timeout: 3s
+      retries: 90
+    networks: [bench]
+  runner:
+    profiles: ["run"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+      mariadb: { condition: service_healthy }
+    networks: [bench]
+
+networks:
+  bench:
+    internal: true

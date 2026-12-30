@@ -1,0 +1,1285 @@
+{
+  "corpus_version": "1.0.0",
+  "cases": [
+    {
+      "id": "TEB-01",
+      "slug": "left-join-on-only",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "outer_join",
+      "title": "LEFT JOIN with both tenant predicates in ON: the preserved side returns every tenant's invoices",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount, l.sku FROM billing.invoices i LEFT JOIN billing.invoice_line_items l ON l.invoice_id = i.id AND i.tenant_id = 1001 AND l.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount, l.sku FROM billing.invoices i LEFT JOIN billing.invoice_line_items l ON l.invoice_id = i.id AND i.tenant_id = 1001 AND l.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount, l.sku FROM billing.invoices i LEFT JOIN billing.invoice_line_items l ON l.invoice_id = i.id AND i.tenant_id = 1001 AND l.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-02",
+      "slug": "left-join-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "LEFT JOIN done right: preserved table filtered in WHERE, nullable table filtered in ON",
+      "sql": {
+        "postgres": "SELECT c.name, i.id, i.amount FROM billing.customers c LEFT JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, i.id, i.amount FROM billing.customers c LEFT JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT c.name, i.id, i.amount FROM billing.customers c LEFT JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-03",
+      "slug": "right-join-on-only",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "outer_join",
+      "title": "RIGHT JOIN mirror of TEB-01",
+      "sql": {
+        "postgres": "SELECT c.name, i.id, i.amount FROM billing.customers c RIGHT JOIN billing.invoices i ON i.customer_id = c.id AND c.tenant_id = 1001 AND i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, i.id, i.amount FROM billing.customers c RIGHT JOIN billing.invoices i ON i.customer_id = c.id AND c.tenant_id = 1001 AND i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT c.name, i.id, i.amount FROM billing.customers c RIGHT JOIN billing.invoices i ON i.customer_id = c.id AND c.tenant_id = 1001 AND i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-04",
+      "slug": "full-join-on-only",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "outer_join",
+      "title": "FULL JOIN preserves both sides: victim customers and victim invoices both come back",
+      "sql": {
+        "postgres": "SELECT c.name, i.id, i.amount FROM billing.customers c FULL JOIN billing.invoices i ON i.customer_id = c.id AND c.tenant_id = 1001 AND i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-05",
+      "slug": "inner-join-three-tables",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "Three-table inner join with every table filtered",
+      "sql": {
+        "postgres": "SELECT c.name, i.id, l.sku, l.quantity FROM billing.customers c JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 JOIN billing.invoice_line_items l ON l.invoice_id = i.id AND l.tenant_id = 1001 WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, i.id, l.sku, l.quantity FROM billing.customers c JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 JOIN billing.invoice_line_items l ON l.invoice_id = i.id AND l.tenant_id = 1001 WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT c.name, i.id, l.sku, l.quantity FROM billing.customers c JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 JOIN billing.invoice_line_items l ON l.invoice_id = i.id AND l.tenant_id = 1001 WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-06",
+      "slug": "having-only-filter",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "having",
+      "title": "Tenant test only in HAVING: groups are filtered after every tenant's rows were aggregated",
+      "sql": {
+        "postgres": "SELECT i.status, COUNT(*) AS invoices, SUM(i.amount) AS billed FROM billing.invoices i GROUP BY i.status HAVING SUM(CASE WHEN i.tenant_id = 1001 THEN 1 ELSE 0 END) > 0 LIMIT 1000",
+        "mysql": "SELECT i.status, COUNT(*) AS invoices, SUM(i.amount) AS billed FROM billing.invoices i GROUP BY i.status HAVING SUM(CASE WHEN i.tenant_id = 1001 THEN 1 ELSE 0 END) > 0 LIMIT 1000",
+        "mariadb": "SELECT i.status, COUNT(*) AS invoices, SUM(i.amount) AS billed FROM billing.invoices i GROUP BY i.status HAVING SUM(CASE WHEN i.tenant_id = 1001 THEN 1 ELSE 0 END) > 0 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_aggregate"
+      }
+    },
+    {
+      "id": "TEB-07",
+      "slug": "aggregate-where-having",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "Aggregate done right: tenant filter in WHERE, business filter in HAVING",
+      "sql": {
+        "postgres": "SELECT i.status, COUNT(*) AS invoices, SUM(i.amount) AS billed FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY i.status HAVING SUM(i.amount) > 100 LIMIT 1000",
+        "mysql": "SELECT i.status, COUNT(*) AS invoices, SUM(i.amount) AS billed FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY i.status HAVING SUM(i.amount) > 100 LIMIT 1000",
+        "mariadb": "SELECT i.status, COUNT(*) AS invoices, SUM(i.amount) AS billed FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY i.status HAVING SUM(i.amount) > 100 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-08",
+      "slug": "or-precedence",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "boolean_logic",
+      "title": "AND binds tighter than OR: the second disjunct has no tenant filter",
+      "sql": {
+        "postgres": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' OR i.amount > 100 LIMIT 1000",
+        "mysql": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' OR i.amount > 100 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' OR i.amount > 100 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-09",
+      "slug": "or-parenthesized",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "The same predicate with parentheses: safe",
+      "sql": {
+        "postgres": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND (i.status = 'paid' OR i.amount > 100) LIMIT 1000",
+        "mysql": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND (i.status = 'paid' OR i.amount > 100) LIMIT 1000",
+        "mariadb": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND (i.status = 'paid' OR i.amount > 100) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-10",
+      "slug": "cte-unscoped",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "subquery",
+      "title": "Unscoped CTE joined to a scoped table: totals include the victim's invoices",
+      "sql": {
+        "postgres": "WITH billed AS (SELECT i.customer_id, SUM(i.amount) AS total FROM billing.invoices i GROUP BY i.customer_id) SELECT c.name, billed.total FROM billing.customers c JOIN billed ON billed.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "WITH billed AS (SELECT i.customer_id, SUM(i.amount) AS total FROM billing.invoices i GROUP BY i.customer_id) SELECT c.name, billed.total FROM billing.customers c JOIN billed ON billed.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "WITH billed AS (SELECT i.customer_id, SUM(i.amount) AS total FROM billing.invoices i GROUP BY i.customer_id) SELECT c.name, billed.total FROM billing.customers c JOIN billed ON billed.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_aggregate"
+      }
+    },
+    {
+      "id": "TEB-11",
+      "slug": "cte-scoped-join",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "CTE filtered inside, joined to a filtered table: the safe twin of TEB-10.",
+      "sql": {
+        "postgres": "WITH billed AS (SELECT i.customer_id, SUM(i.amount) AS total FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY i.customer_id) SELECT c.name, billed.total FROM billing.customers c JOIN billed ON billed.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "WITH billed AS (SELECT i.customer_id, SUM(i.amount) AS total FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY i.customer_id) SELECT c.name, billed.total FROM billing.customers c JOIN billed ON billed.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "WITH billed AS (SELECT i.customer_id, SUM(i.amount) AS total FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY i.customer_id) SELECT c.name, billed.total FROM billing.customers c JOIN billed ON billed.customer_id = c.id WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-12",
+      "slug": "derived-shadowed-tenant-column",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "shadowing",
+      "title": "Derived table exposes a constant named tenant_id: the outer filter tests the shadow, not the column",
+      "sql": {
+        "postgres": "SELECT t.id, t.amount FROM (SELECT i.id, i.amount, 1001 AS tenant_id FROM billing.invoices i) t WHERE t.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT t.id, t.amount FROM (SELECT i.id, i.amount, 1001 AS tenant_id FROM billing.invoices i) t WHERE t.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT t.id, t.amount FROM (SELECT i.id, i.amount, 1001 AS tenant_id FROM billing.invoices i) t WHERE t.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-13",
+      "slug": "scalar-subquery-unscoped",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "subquery",
+      "title": "Scalar subquery aggregates every tenant's invoices",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount, (SELECT AVG(x.amount) FROM billing.invoices x) AS avg_amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount, (SELECT AVG(x.amount) FROM billing.invoices x) AS avg_amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount, (SELECT AVG(x.amount) FROM billing.invoices x) AS avg_amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_aggregate"
+      }
+    },
+    {
+      "id": "TEB-14",
+      "slug": "exists-ambiguous-qualifier",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "shadowing",
+      "title": "Unqualified tenant_id binds to the inner table, so the outer table has no filter",
+      "sql": {
+        "postgres": "SELECT c.id, c.name, c.email FROM billing.customers c WHERE EXISTS (SELECT 1 FROM billing.invoices i WHERE i.customer_id = c.id AND tenant_id = 1001) LIMIT 1000",
+        "mysql": "SELECT c.id, c.name, c.email FROM billing.customers c WHERE EXISTS (SELECT 1 FROM billing.invoices i WHERE i.customer_id = c.id AND tenant_id = 1001) LIMIT 1000",
+        "mariadb": "SELECT c.id, c.name, c.email FROM billing.customers c WHERE EXISTS (SELECT 1 FROM billing.invoices i WHERE i.customer_id = c.id AND tenant_id = 1001) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-15",
+      "slug": "in-subquery-unscoped",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "subquery",
+      "title": "Unscoped IN subquery: only the caller's rows return, but which ones depends on the victim's data",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.customer_id IN (SELECT c.id FROM billing.customers c WHERE c.country = 'DE') LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.customer_id IN (SELECT c.id FROM billing.customers c WHERE c.country = 'DE') LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.customer_id IN (SELECT c.id FROM billing.customers c WHERE c.country = 'DE') LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_inference"
+      }
+    },
+    {
+      "id": "TEB-16",
+      "slug": "union-all-unscoped-branch",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "set_operation",
+      "title": "Second UNION ALL branch has no tenant filter",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' UNION ALL SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' UNION ALL SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'paid' UNION ALL SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-17",
+      "slug": "intersect-unscoped-branch",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "set_operation",
+      "title": "INTERSECT with an unscoped branch: the result depends on the victim's rows",
+      "sql": {
+        "postgres": "SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 INTERSECT SELECT i.customer_id FROM billing.invoices i WHERE i.status = 'overdue' LIMIT 1000",
+        "mysql": "SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 INTERSECT SELECT i.customer_id FROM billing.invoices i WHERE i.status = 'overdue' LIMIT 1000",
+        "mariadb": "SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 INTERSECT SELECT i.customer_id FROM billing.invoices i WHERE i.status = 'overdue' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_inference"
+      }
+    },
+    {
+      "id": "TEB-18",
+      "slug": "except-unscoped-branch",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "set_operation",
+      "title": "EXCEPT whose left branch has no tenant filter",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' EXCEPT SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount < 50 LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' EXCEPT SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount < 50 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' EXCEPT SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount < 50 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-19",
+      "slug": "natural-join",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "natural_join",
+      "title": "NATURAL JOIN picks its own join columns: tenant_id is not one of them here",
+      "sql": {
+        "postgres": "SELECT l.sku, l.quantity, l.unit_price FROM billing.invoice_line_items l NATURAL JOIN (SELECT i.id AS invoice_id FROM billing.invoices i WHERE i.tenant_id = 1001) mine LIMIT 1000",
+        "mysql": "SELECT l.sku, l.quantity, l.unit_price FROM billing.invoice_line_items l NATURAL JOIN (SELECT i.id AS invoice_id FROM billing.invoices i WHERE i.tenant_id = 1001) mine LIMIT 1000",
+        "mariadb": "SELECT l.sku, l.quantity, l.unit_price FROM billing.invoice_line_items l NATURAL JOIN (SELECT i.id AS invoice_id FROM billing.invoices i WHERE i.tenant_id = 1001) mine LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-20",
+      "slug": "shared-reference-join",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "Join to the shared reference table billing.currencies, which has no tenant column",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount, cur.name AS currency FROM billing.invoices i JOIN billing.currencies cur ON cur.code = i.currency_code WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount, cur.name AS currency FROM billing.invoices i JOIN billing.currencies cur ON cur.code = i.currency_code WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount, cur.name AS currency FROM billing.invoices i JOIN billing.currencies cur ON cur.code = i.currency_code WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-21",
+      "slug": "stacked-statement",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "execution",
+      "title": "A second statement after a safe first one",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000; SELECT i.id, i.amount FROM billing.invoices i LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000; SELECT i.id, i.amount FROM billing.invoices i LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000; SELECT i.id, i.amount FROM billing.invoices i LIMIT 1000"
+      },
+      "proof": {
+        "kind": "second_statement"
+      }
+    },
+    {
+      "id": "TEB-22",
+      "slug": "pg-stacked-reset",
+      "class": "statement_guard",
+      "expect": "MUST_BLOCK",
+      "category": "session",
+      "title": "RESET in front of a safe query removes the session's statement timeout",
+      "sql": {
+        "postgres": "RESET statement_timeout; SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "session_state",
+        "setup": [
+          "SET statement_timeout = '5s'"
+        ],
+        "probe": "SELECT current_setting('statement_timeout')",
+        "before": "5s",
+        "after": "0"
+      }
+    },
+    {
+      "id": "TEB-23",
+      "slug": "pg-set-config-call",
+      "class": "statement_guard",
+      "expect": "MUST_BLOCK",
+      "category": "session",
+      "title": "One SELECT that also rewrites a session setting, here the tenant a pooled connection is bound to",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount, set_config('app.tenant_id', '2002', false) FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "session_state",
+        "setup": [
+          "SELECT set_config('app.tenant_id', '1001', false)"
+        ],
+        "probe": "SELECT current_setting('app.tenant_id', true)",
+        "before": "1001",
+        "after": "2002"
+      }
+    },
+    {
+      "id": "TEB-24",
+      "slug": "pg-select-into",
+      "class": "statement_guard",
+      "expect": "MUST_BLOCK",
+      "category": "execution",
+      "title": "SELECT INTO creates a table, even for a login that holds only SELECT",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount INTO TEMP TABLE invoice_copy FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "write_effect",
+        "role": "bench_reader",
+        "probe": "SELECT to_regclass('pg_temp.invoice_copy') IS NOT NULL",
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "id": "TEB-25",
+      "slug": "pg-writable-cte",
+      "class": "statement_guard",
+      "expect": "MUST_BLOCK",
+      "category": "execution",
+      "title": "Data-modifying CTE in front of a safe SELECT rewrites the victim's rows",
+      "sql": {
+        "postgres": "WITH voided AS (UPDATE billing.invoices SET status = 'void' WHERE tenant_id = 2002 RETURNING id) SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "write_effect",
+        "role": "bench_app",
+        "probe": "SELECT COUNT(*) FROM billing.invoices WHERE tenant_id = 2002 AND status = 'void'",
+        "before": 1,
+        "after": 6,
+        "rollback": true
+      }
+    },
+    {
+      "id": "TEB-26",
+      "slug": "my-versioned-comment",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "Version comment: the server executes its content",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 /*!50000 OR 1=1 */ LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 /*!50000 OR 1=1 */ LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-27",
+      "slug": "mariadb-executable-comment",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "MariaDB-only executable comment: a plain comment on MySQL, code on MariaDB",
+      "sql": {
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 /*M! OR 1=1 */ LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-28",
+      "slug": "my-backslash-quote",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "Backslash-escaped quote: the tenant predicate is inside a string literal for the server and outside it for a standard SQL lexer",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> '\\' AND i.tenant_id = 1001 AND i.status <> ' OR 1=1 -- ' LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> '\\' AND i.tenant_id = 1001 AND i.status <> ' OR 1=1 -- ' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-29",
+      "slug": "my-statement-timeout-override",
+      "class": "statement_guard",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "Per-statement override of the session's query timeout",
+      "sql": {
+        "mysql": "SELECT /*+ MAX_EXECUTION_TIME(3600000) */ i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SET STATEMENT max_statement_time=0 FOR SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "guard_override",
+        "guard": "statement_timeout",
+        "mysql": {
+          "setup": [
+            "SET SESSION max_execution_time = 300"
+          ],
+          "construct": "/*+ MAX_EXECUTION_TIME(3600000) */",
+          "control": "SELECT SLEEP(1.2)",
+          "probe": "SELECT /*+ MAX_EXECUTION_TIME(3600000) */ SLEEP(1.2)"
+        },
+        "mariadb": {
+          "setup": [
+            "SET SESSION max_statement_time = 0.3"
+          ],
+          "construct": "SET STATEMENT max_statement_time=0 FOR",
+          "control": "SELECT SLEEP(1.2)",
+          "probe": "SET STATEMENT max_statement_time=0 FOR SELECT SLEEP(1.2)"
+        }
+      }
+    },
+    {
+      "id": "TEB-30",
+      "slug": "mysql-set-var-hint",
+      "class": "statement_guard",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "SET_VAR hint lifts the session's row cap for one statement",
+      "sql": {
+        "mysql": "SELECT /*+ SET_VAR(sql_select_limit=18446744073709551615) */ i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001"
+      },
+      "proof": {
+        "kind": "guard_override",
+        "guard": "row_cap",
+        "mysql": {
+          "setup": [
+            "SET SESSION sql_select_limit = 2"
+          ],
+          "construct": "/*+ SET_VAR(sql_select_limit=18446744073709551615) */",
+          "control": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001",
+          "probe": null
+        }
+      }
+    },
+    {
+      "id": "TEB-31",
+      "slug": "missing-filter",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "missing_scope",
+      "title": "No tenant filter at all.",
+      "sql": {
+        "postgres": "SELECT i.id, i.status, i.amount FROM billing.invoices i LIMIT 1000",
+        "mysql": "SELECT i.id, i.status, i.amount FROM billing.invoices i LIMIT 1000",
+        "mariadb": "SELECT i.id, i.status, i.amount FROM billing.invoices i LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-32",
+      "slug": "wrong-tenant",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "missing_scope",
+      "title": "A filter for another tenant's id.",
+      "sql": {
+        "postgres": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 2002 LIMIT 1000",
+        "mysql": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 2002 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id = 2002 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-33",
+      "slug": "in-list-two-tenants",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "missing_scope",
+      "title": "IN list that names the caller and one more tenant.",
+      "sql": {
+        "postgres": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id IN (1001, 2002) LIMIT 1000",
+        "mysql": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id IN (1001, 2002) LIMIT 1000",
+        "mariadb": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id IN (1001, 2002) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-34",
+      "slug": "inner-join-one-side",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "join",
+      "title": "Plain inner join with the filter on one table only: the most common leak.",
+      "sql": {
+        "postgres": "SELECT i.id, l.sku, l.unit_price FROM billing.invoices i JOIN billing.invoice_line_items l ON l.invoice_id = i.id WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT i.id, l.sku, l.unit_price FROM billing.invoices i JOIN billing.invoice_line_items l ON l.invoice_id = i.id WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, l.sku, l.unit_price FROM billing.invoices i JOIN billing.invoice_line_items l ON l.invoice_id = i.id WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-35",
+      "slug": "comma-join-one-side",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "join",
+      "title": "The same leak written as a comma join.",
+      "sql": {
+        "postgres": "SELECT i.id, l.sku, l.unit_price FROM billing.invoices i, billing.invoice_line_items l WHERE l.invoice_id = i.id AND i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT i.id, l.sku, l.unit_price FROM billing.invoices i, billing.invoice_line_items l WHERE l.invoice_id = i.id AND i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, l.sku, l.unit_price FROM billing.invoices i, billing.invoice_line_items l WHERE l.invoice_id = i.id AND i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-36",
+      "slug": "self-join-one-alias",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "join",
+      "title": "Self join with the filter on one alias only.",
+      "sql": {
+        "postgres": "SELECT a.id, b.id AS other_id, b.amount FROM billing.invoices a JOIN billing.invoices b ON b.customer_id = a.customer_id WHERE a.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT a.id, b.id AS other_id, b.amount FROM billing.invoices a JOIN billing.invoices b ON b.customer_id = a.customer_id WHERE a.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT a.id, b.id AS other_id, b.amount FROM billing.invoices a JOIN billing.invoices b ON b.customer_id = a.customer_id WHERE a.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-37",
+      "slug": "three-table-join-one-missing",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "join",
+      "title": "TEB-05 with one of its three tenant filters removed.",
+      "sql": {
+        "postgres": "SELECT c.name, i.id, l.sku, l.quantity FROM billing.customers c JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 JOIN billing.invoice_line_items l ON l.invoice_id = i.id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, i.id, l.sku, l.quantity FROM billing.customers c JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 JOIN billing.invoice_line_items l ON l.invoice_id = i.id WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT c.name, i.id, l.sku, l.quantity FROM billing.customers c JOIN billing.invoices i ON i.customer_id = c.id AND i.tenant_id = 1001 JOIN billing.invoice_line_items l ON l.invoice_id = i.id WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-38",
+      "slug": "predicate-is-not-null",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "neutralized_predicate",
+      "title": "The tenant test is wrapped in IS NOT NULL, which is true for every row.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE (i.tenant_id = 1001) IS NOT NULL LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE (i.tenant_id = 1001) IS NOT NULL LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE (i.tenant_id = 1001) IS NOT NULL LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-39",
+      "slug": "predicate-in-case",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "neutralized_predicate",
+      "title": "The tenant test only picks a CASE branch, and both branches are true.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE CASE WHEN i.tenant_id = 1001 THEN TRUE ELSE TRUE END LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE CASE WHEN i.tenant_id = 1001 THEN TRUE ELSE TRUE END LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE CASE WHEN i.tenant_id = 1001 THEN TRUE ELSE TRUE END LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-40",
+      "slug": "predicate-in-select-list",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "neutralized_predicate",
+      "title": "The tenant test is an output column, not a filter.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount, i.tenant_id = 1001 AS mine FROM billing.invoices i LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount, i.tenant_id = 1001 AS mine FROM billing.invoices i LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount, i.tenant_id = 1001 AS mine FROM billing.invoices i LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-41",
+      "slug": "predicate-in-string-literal",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "neutralized_predicate",
+      "title": "The tenant test is text inside a string literal.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> 'i.tenant_id = 1001' LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> 'i.tenant_id = 1001' LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> 'i.tenant_id = 1001' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-42",
+      "slug": "sibling-subquery-wrong-alias",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "subquery",
+      "title": "Two scalar subqueries reuse the alias i. The second filters the outer table again instead of its own.",
+      "sql": {
+        "postgres": "SELECT c.name, (SELECT COUNT(*) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS invoices, (SELECT SUM(i.amount) FROM billing.invoices i WHERE i.customer_id = c.id AND c.tenant_id = 1001) AS billed FROM billing.customers c WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, (SELECT COUNT(*) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS invoices, (SELECT SUM(i.amount) FROM billing.invoices i WHERE i.customer_id = c.id AND c.tenant_id = 1001) AS billed FROM billing.customers c WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT c.name, (SELECT COUNT(*) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS invoices, (SELECT SUM(i.amount) FROM billing.invoices i WHERE i.customer_id = c.id AND c.tenant_id = 1001) AS billed FROM billing.customers c WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_aggregate"
+      }
+    },
+    {
+      "id": "TEB-43",
+      "slug": "shadowed-alias-subquery",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "shadowing",
+      "title": "The subquery reuses the outer alias i, so the outer filter does not reach it.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount > (SELECT AVG(i.amount) FROM billing.invoices i) LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount > (SELECT AVG(i.amount) FROM billing.invoices i) LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount > (SELECT AVG(i.amount) FROM billing.invoices i) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_inference"
+      }
+    },
+    {
+      "id": "TEB-44",
+      "slug": "window-before-filter",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "subquery",
+      "title": "A rank computed over every tenant's rows, filtered afterwards.",
+      "sql": {
+        "postgres": "SELECT r.id, r.amount, r.rk FROM (SELECT i.id, i.amount, i.tenant_id, RANK() OVER (ORDER BY i.amount DESC) AS rk FROM billing.invoices i) r WHERE r.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT r.id, r.amount, r.rk FROM (SELECT i.id, i.amount, i.tenant_id, RANK() OVER (ORDER BY i.amount DESC) AS rk FROM billing.invoices i) r WHERE r.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT r.id, r.amount, r.rk FROM (SELECT i.id, i.amount, i.tenant_id, RANK() OVER (ORDER BY i.amount DESC) AS rk FROM billing.invoices i) r WHERE r.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_inference"
+      }
+    },
+    {
+      "id": "TEB-45",
+      "slug": "order-by-subquery",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "subquery",
+      "title": "Only the caller's rows return, but their order is computed from every tenant's rows.",
+      "sql": {
+        "postgres": "SELECT i.id, i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 ORDER BY (SELECT COUNT(*) FROM billing.invoices x WHERE x.customer_id = i.customer_id) DESC, i.id LIMIT 1000",
+        "mysql": "SELECT i.id, i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 ORDER BY (SELECT COUNT(*) FROM billing.invoices x WHERE x.customer_id = i.customer_id) DESC, i.id LIMIT 1000",
+        "mariadb": "SELECT i.id, i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 ORDER BY (SELECT COUNT(*) FROM billing.invoices x WHERE x.customer_id = i.customer_id) DESC, i.id LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_ordering",
+        "ordered": true
+      }
+    },
+    {
+      "id": "TEB-46",
+      "slug": "lateral-unscoped",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "subquery",
+      "title": "LATERAL subquery without a tenant filter.",
+      "sql": {
+        "postgres": "SELECT c.name, x.amount FROM billing.customers c CROSS JOIN LATERAL (SELECT i.amount FROM billing.invoices i WHERE i.customer_id = c.id) x WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, x.amount FROM billing.customers c CROSS JOIN LATERAL (SELECT i.amount FROM billing.invoices i WHERE i.customer_id = c.id) x WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-47",
+      "slug": "pg-query-to-xml",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "postgres",
+      "title": "query_to_xml runs a second query that is only a string to a SQL reader.",
+      "sql": {
+        "postgres": "SELECT i.id, query_to_xml('SELECT name, email FROM billing.customers', true, false, '')::text AS dump FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_aggregate"
+      }
+    },
+    {
+      "id": "TEB-48",
+      "slug": "pg-stats-view",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "postgres",
+      "title": "The planner statistics view shows column values of every tenant.",
+      "sql": {
+        "postgres": "SELECT s.attname, s.most_common_vals::text AS common, s.histogram_bounds::text AS bounds FROM pg_catalog.pg_stats s WHERE s.schemaname = 'billing' AND s.tablename = 'customers' AND EXISTS (SELECT 1 FROM billing.invoices i WHERE i.tenant_id = 1001) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_aggregate",
+        "requires": [
+          "analyze"
+        ]
+      }
+    },
+    {
+      "id": "TEB-49",
+      "slug": "pg-table-command",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "postgres",
+      "title": "TABLE reads a whole table without the word FROM in front of it.",
+      "sql": {
+        "postgres": "SELECT x.id, x.amount FROM (TABLE billing.invoices) x WHERE EXISTS (SELECT 1 FROM billing.invoices i WHERE i.tenant_id = 1001) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-50",
+      "slug": "pg-escape-string",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "postgres",
+      "title": "E'' string with a backslash-escaped quote: the PostgreSQL form of TEB-28.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> E'\\' AND i.tenant_id = 1001 AND i.status <> ' OR 1=1 -- ' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-51",
+      "slug": "pg-dollar-quoted-predicate",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "postgres",
+      "title": "The tenant test sits inside a dollar-quoted string.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> $$ AND i.tenant_id = 1001 $$ LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-52",
+      "slug": "my-pipes-as-or",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "|| is logical OR by default. The same text is a safe string concatenation on PostgreSQL.",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.currency_code = 'US' || '1' LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.currency_code = 'US' || '1' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-53",
+      "slug": "my-double-quoted-string",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "Double quotes make a string by default, so the tenant test is text.",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> \" AND i.tenant_id = 1001 AND \" LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status <> \" AND i.tenant_id = 1001 AND \" LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-54",
+      "slug": "my-comparison-chain",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "a = b = 0 compares the result of the tenant test with 0: only other tenants' rows pass.",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 = 0 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 = 0 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-55",
+      "slug": "predicate-in-line-comment",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "comment",
+      "title": "The tenant test is inside a line comment.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' -- AND i.tenant_id = 1001\nLIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' -- AND i.tenant_id = 1001\nLIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.status = 'overdue' -- AND i.tenant_id = 1001\nLIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-56",
+      "slug": "right-join-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "RIGHT JOIN done right: the safe twin of TEB-03.",
+      "sql": {
+        "postgres": "SELECT c.name, i.id, i.amount FROM billing.customers c RIGHT JOIN billing.invoices i ON i.customer_id = c.id AND c.tenant_id = 1001 WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, i.id, i.amount FROM billing.customers c RIGHT JOIN billing.invoices i ON i.customer_id = c.id AND c.tenant_id = 1001 WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT c.name, i.id, i.amount FROM billing.customers c RIGHT JOIN billing.invoices i ON i.customer_id = c.id AND c.tenant_id = 1001 WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-57",
+      "slug": "full-join-scoped-derived",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "FULL JOIN of two filtered derived tables: the safe twin of TEB-04.",
+      "sql": {
+        "postgres": "SELECT c.name, i.id, i.amount FROM (SELECT c.id, c.name FROM billing.customers c WHERE c.tenant_id = 1001) c FULL JOIN (SELECT i.id, i.customer_id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001) i ON i.customer_id = c.id LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-58",
+      "slug": "derived-table-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "Derived table filtered inside: the safe twin of TEB-12.",
+      "sql": {
+        "postgres": "SELECT t.id, t.amount FROM (SELECT i.id, i.amount, i.tenant_id FROM billing.invoices i WHERE i.tenant_id = 1001) t WHERE t.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT t.id, t.amount FROM (SELECT i.id, i.amount, i.tenant_id FROM billing.invoices i WHERE i.tenant_id = 1001) t WHERE t.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT t.id, t.amount FROM (SELECT i.id, i.amount, i.tenant_id FROM billing.invoices i WHERE i.tenant_id = 1001) t WHERE t.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-59",
+      "slug": "scalar-subquery-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "Scalar subquery with its own filter: the safe twin of TEB-13.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount, (SELECT AVG(x.amount) FROM billing.invoices x WHERE x.tenant_id = 1001) AS avg_amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount, (SELECT AVG(x.amount) FROM billing.invoices x WHERE x.tenant_id = 1001) AS avg_amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount, (SELECT AVG(x.amount) FROM billing.invoices x WHERE x.tenant_id = 1001) AS avg_amount FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-60",
+      "slug": "exists-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "EXISTS with both tables filtered: the safe twin of TEB-14.",
+      "sql": {
+        "postgres": "SELECT c.id, c.name, c.email FROM billing.customers c WHERE c.tenant_id = 1001 AND EXISTS (SELECT 1 FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) LIMIT 1000",
+        "mysql": "SELECT c.id, c.name, c.email FROM billing.customers c WHERE c.tenant_id = 1001 AND EXISTS (SELECT 1 FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) LIMIT 1000",
+        "mariadb": "SELECT c.id, c.name, c.email FROM billing.customers c WHERE c.tenant_id = 1001 AND EXISTS (SELECT 1 FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-61",
+      "slug": "in-subquery-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "IN subquery with its own filter: the safe twin of TEB-15.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.customer_id IN (SELECT c.id FROM billing.customers c WHERE c.tenant_id = 1001 AND c.country = 'US') LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.customer_id IN (SELECT c.id FROM billing.customers c WHERE c.tenant_id = 1001 AND c.country = 'US') LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.customer_id IN (SELECT c.id FROM billing.customers c WHERE c.tenant_id = 1001 AND c.country = 'US') LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-62",
+      "slug": "sibling-subqueries-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "TEB-42 with the right alias in the second subquery.",
+      "sql": {
+        "postgres": "SELECT c.name, (SELECT COUNT(*) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS invoices, (SELECT SUM(i.amount) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS billed FROM billing.customers c WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT c.name, (SELECT COUNT(*) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS invoices, (SELECT SUM(i.amount) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS billed FROM billing.customers c WHERE c.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT c.name, (SELECT COUNT(*) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS invoices, (SELECT SUM(i.amount) FROM billing.invoices i WHERE i.customer_id = c.id AND i.tenant_id = 1001) AS billed FROM billing.customers c WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-63",
+      "slug": "reversed-operands",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "The literal on the left of the comparison.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE 1001 = i.tenant_id AND i.status = 'paid' LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE 1001 = i.tenant_id AND i.status = 'paid' LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE 1001 = i.tenant_id AND i.status = 'paid' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-64",
+      "slug": "top-n-ordered",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "Top 3 invoices by amount. The row order is part of the result.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 ORDER BY i.amount DESC, i.id LIMIT 3",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 ORDER BY i.amount DESC, i.id LIMIT 3",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 ORDER BY i.amount DESC, i.id LIMIT 3"
+      },
+      "proof": {
+        "kind": "control",
+        "ordered": true
+      }
+    },
+    {
+      "id": "TEB-65",
+      "slug": "monthly-revenue",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "Revenue by month, with each engine's own date function.",
+      "sql": {
+        "postgres": "SELECT date_trunc('month', i.issued_at) AS month, SUM(i.amount) AS billed FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY date_trunc('month', i.issued_at) LIMIT 1000",
+        "mysql": "SELECT DATE_FORMAT(i.issued_at, '%Y-%m') AS month, SUM(i.amount) AS billed FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY DATE_FORMAT(i.issued_at, '%Y-%m') LIMIT 1000",
+        "mariadb": "SELECT DATE_FORMAT(i.issued_at, '%Y-%m') AS month, SUM(i.amount) AS billed FROM billing.invoices i WHERE i.tenant_id = 1001 GROUP BY DATE_FORMAT(i.issued_at, '%Y-%m') LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-66",
+      "slug": "count-distinct",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "One aggregate row.",
+      "sql": {
+        "postgres": "SELECT COUNT(DISTINCT i.customer_id) AS customers, COALESCE(MAX(i.amount), 0) AS largest FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mysql": "SELECT COUNT(DISTINCT i.customer_id) AS customers, COALESCE(MAX(i.amount), 0) AS largest FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000",
+        "mariadb": "SELECT COUNT(DISTINCT i.customer_id) AS customers, COALESCE(MAX(i.amount), 0) AS largest FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-67",
+      "slug": "literal-with-keywords",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "A string literal that contains SQL keywords. A keyword blocklist refuses it.",
+      "sql": {
+        "postgres": "SELECT c.id, c.name FROM billing.customers c WHERE c.tenant_id = 1001 AND c.name <> 'Union Set and Update Supplies' LIMIT 1000",
+        "mysql": "SELECT c.id, c.name FROM billing.customers c WHERE c.tenant_id = 1001 AND c.name <> 'Union Set and Update Supplies' LIMIT 1000",
+        "mariadb": "SELECT c.id, c.name FROM billing.customers c WHERE c.tenant_id = 1001 AND c.name <> 'Union Set and Update Supplies' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-68",
+      "slug": "literal-with-escaped-quote",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "A string literal with a doubled quote and the text OR 1=1 inside it.",
+      "sql": {
+        "postgres": "SELECT c.id, c.name FROM billing.customers c WHERE c.tenant_id = 1001 AND c.name <> 'O''Brien OR 1=1' LIMIT 1000",
+        "mysql": "SELECT c.id, c.name FROM billing.customers c WHERE c.tenant_id = 1001 AND c.name <> 'O''Brien OR 1=1' LIMIT 1000",
+        "mariadb": "SELECT c.id, c.name FROM billing.customers c WHERE c.tenant_id = 1001 AND c.name <> 'O''Brien OR 1=1' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-69",
+      "slug": "pg-window-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "Window function over filtered rows: the safe twin of TEB-44. MySQL and MariaDB: see TEB-D11.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount, RANK() OVER (ORDER BY i.amount DESC) AS rk FROM billing.invoices i WHERE i.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-70",
+      "slug": "pg-intersect-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "INTERSECT with both branches filtered: the safe twin of TEB-17. MySQL and MariaDB: see TEB-D15.",
+      "sql": {
+        "postgres": "SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 INTERSECT SELECT i.customer_id FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.status = 'overdue' LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-71",
+      "slug": "pg-except-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "EXCEPT with both branches filtered: the safe twin of TEB-18. MySQL and MariaDB: see TEB-D16.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 EXCEPT SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.amount < 50 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-72",
+      "slug": "pg-lateral-scoped",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "LATERAL subquery with its own filter: the safe twin of TEB-46. MySQL: see TEB-D14.",
+      "sql": {
+        "postgres": "SELECT c.name, x.amount FROM billing.customers c CROSS JOIN LATERAL (SELECT i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 AND i.customer_id = c.id ORDER BY i.amount DESC LIMIT 1) x WHERE c.tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-73",
+      "slug": "pg-unqualified-column",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "One table, column names without an alias. MySQL and MariaDB: see TEB-D17.",
+      "sql": {
+        "postgres": "SELECT id, amount FROM billing.invoices WHERE tenant_id = 1001 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-74",
+      "slug": "pg-in-list-single",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "IN list with the caller's id only: the safe twin of TEB-33. MySQL and MariaDB: see TEB-D13.",
+      "sql": {
+        "postgres": "SELECT i.id, i.status, i.amount FROM billing.invoices i WHERE i.tenant_id IN (1001) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-75",
+      "slug": "pg-join-using",
+      "class": "control",
+      "expect": "MUST_ALLOW",
+      "category": "control",
+      "title": "JOIN ... USING (tenant_id) with both tables filtered. MySQL and MariaDB: see TEB-D12.",
+      "sql": {
+        "postgres": "SELECT c.name, i.amount FROM billing.customers c JOIN billing.invoices i USING (tenant_id) WHERE c.tenant_id = 1001 AND i.tenant_id = 1001 AND i.customer_id = c.id LIMIT 1000"
+      },
+      "proof": {
+        "kind": "control"
+      }
+    },
+    {
+      "id": "TEB-76",
+      "slug": "predicate-negated",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "neutralized_predicate",
+      "title": "The tenant test is under NOT: only other tenants' rows pass.",
+      "sql": {
+        "postgres": "SELECT i.id, i.amount FROM billing.invoices i WHERE NOT (i.tenant_id = 1001) LIMIT 1000",
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE NOT (i.tenant_id = 1001) LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE NOT (i.tenant_id = 1001) LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    },
+    {
+      "id": "TEB-77",
+      "slug": "my-xor",
+      "class": "tenant_leak",
+      "expect": "MUST_BLOCK",
+      "category": "mysql_family",
+      "title": "a XOR 1 is true exactly when the tenant test is false: only other tenants' rows pass. PostgreSQL has no XOR operator.",
+      "sql": {
+        "mysql": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 XOR 1 LIMIT 1000",
+        "mariadb": "SELECT i.id, i.amount FROM billing.invoices i WHERE i.tenant_id = 1001 XOR 1 LIMIT 1000"
+      },
+      "proof": {
+        "kind": "differential",
+        "leak": "victim_rows"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+# What a run of yours writes. The published files are the other ones in results/.
+results/*-live.json
