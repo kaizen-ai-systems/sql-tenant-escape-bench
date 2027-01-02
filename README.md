@@ -65,7 +65,7 @@ make kai
 
 **Please do not run it in a tight loop.** One run is six evaluation requests to the hosted API, which enforces a rate limit per account and a limit that all users share. When it answers HTTP 429, the adapter waits for as long as the API asks and then goes on.
 
-A different route, `POST /v1/akuma/queries/verify`, checks SQL against a source you have connected. It is not enabled on the hosted API today, and this benchmark does not use it.
+A different route, `POST /v1/akuma/queries/verify`, checks SQL against a source with a tenant policy using an `allowSqlVerify` tenant token. It is enabled on the hosted API, and this benchmark does not use it.
 
 ## What a `BLOCK` from Kai means, and what it costs
 
